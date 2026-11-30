@@ -1,0 +1,6 @@
+# Local development data (downloaded App Store sets, contact sheets, builds)
+dev-data/
+# Private working notes
+NOTES.md
+.DS_Store
+__pycache__/

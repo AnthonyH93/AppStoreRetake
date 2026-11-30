@@ -1,0 +1,23 @@
+{
+  "name": "app-store-retake",
+  "displayName": "AppStoreRetake",
+  "version": "0.1.0",
+  "description": "Retake your iOS and iPadOS App Store screenshots from real simulators: reads the live listing, works out which screens and states it shows, seeds them with DEBUG-only launch arguments, captures with XCUITest on 6.9\" iPhone and 13\" iPad, and saves a config so later runs replay in one command.",
+  "author": {
+    "name": "Anthony Hopkins",
+    "url": "https://github.com/AnthonyH93"
+  },
+  "homepage": "https://github.com/AnthonyH93/AppStoreRetake",
+  "repository": "https://github.com/AnthonyH93/AppStoreRetake",
+  "license": "MIT",
+  "keywords": [
+    "ios",
+    "ipados",
+    "app-store",
+    "screenshots",
+    "xcuitest",
+    "simulator",
+    "xcode",
+    "swiftui"
+  ]
+}

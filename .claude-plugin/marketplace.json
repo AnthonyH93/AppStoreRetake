@@ -1,0 +1,23 @@
+{
+  "name": "app-store-retake",
+  "description": "Retake your iOS and iPadOS App Store screenshots from real simulators.",
+  "owner": {
+    "name": "Anthony Hopkins",
+    "url": "https://github.com/AnthonyH93"
+  },
+  "plugins": [
+    {
+      "name": "app-store-retake",
+      "source": "./",
+      "description": "Retakes an iOS or iPadOS app's existing App Store screenshot set from real simulators, matching each live screen's colours, data and numbers.",
+      "category": "development",
+      "tags": [
+        "ios",
+        "ipados",
+        "app-store",
+        "screenshots",
+        "xcuitest"
+      ]
+    }
+  ]
+}
