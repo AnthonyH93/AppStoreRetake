@@ -5,12 +5,15 @@ Usage: compare.py path/to/screenshots.json [--devices iphone,ipad]
 
 For every reference image (reference/<device>/NN.png) this writes output/compare/<device>-NN.png: the
 old composite on the left, then each new capture whose scenario lists NN under "references". Also
-writes output/compare/<device>.png with every row stacked, for a quick overview. Needs Pillow.
+writes output/compare/<device>.png with every row stacked, for a quick overview. If reference/ is empty
+(it is gitignored, so fresh checkouts have none), it first downloads the live set using appStoreId. Needs
+Pillow.
 """
 import argparse
 import glob
 import json
 import os
+import subprocess
 import sys
 
 try:
@@ -53,6 +56,21 @@ def stack(rows):
     return sheet
 
 
+def ensure_references(config, reference_dir, devices):
+    """reference/ is gitignored, so a fresh checkout has no live set to compare against. Download it
+    from the App Store listing (the config's appStoreId) when a device's folder is empty."""
+    missing = [device for device in devices if not glob.glob(os.path.join(reference_dir, device, "*.png"))]
+    if not missing:
+        return
+    if not config.get("appStoreId"):
+        print(f"No live screenshots for {', '.join(missing)} in {reference_dir}, and no appStoreId in the "
+              "config to download them; put them in reference/<device>/NN.png")
+        return
+    print(f"No live screenshots for {', '.join(missing)}; downloading the App Store set...", flush=True)
+    fetch = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fetch_app_store_screenshots.py")
+    subprocess.run([sys.executable, fetch, str(config["appStoreId"]), reference_dir], check=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("config")
@@ -69,6 +87,7 @@ def main():
     os.makedirs(compare_dir, exist_ok=True)
 
     devices = args.devices.split(",") if args.devices else list(config["devices"])
+    ensure_references(config, reference_dir, devices)
     for device in devices:
         captures = {}
         for path in glob.glob(os.path.join(output_dir, device, "*.png")):

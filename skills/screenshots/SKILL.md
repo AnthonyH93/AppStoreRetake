@@ -34,8 +34,9 @@ python3 ${CLAUDE_SKILL_DIR}/scripts/capture.py AppStoreScreenshots/screenshots.j
 python3 ${CLAUDE_SKILL_DIR}/scripts/compare.py AppStoreScreenshots/screenshots.json
 ```
 
-Then read `AppStoreScreenshots/output/compare/<device>-NN.png` (live image on the left, new captures
-to the right), fix anything that doesn't match, and report results (see Step 7). `--devices` and
+`reference/` is gitignored, so on a fresh checkout `compare.py` first downloads the live set from the
+config's `appStoreId`. Then read `AppStoreScreenshots/output/compare/<device>-NN.png` (live image on
+the left, new captures to the right), fix anything that doesn't match, and report results (see Step 7). `--devices` and
 `--only` limit a run; `--skip-build` reuses the last build; `--parallel` runs every device at once
 (each has its own simulator), roughly halving a two-device run.
 
