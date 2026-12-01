@@ -82,11 +82,23 @@ def simctl_json(*args):
 def ensure_gitignored(base, paths):
     """Create or complete <config folder>/.gitignore so the generated folders are never committed,
     then ask git whether the output folder really is ignored (a parent rule could un-ignore it)."""
-    entries = [os.path.relpath(path, base) + "/" for path in paths.values()
-               if not os.path.relpath(path, base).startswith("..")]
+    inside_repo = subprocess.run(["git", "-C", base, "rev-parse", "--is-inside-work-tree"],
+                                 capture_output=True, text=True).stdout.strip() == "true"
+
+    def ignored(path):
+        return inside_repo and subprocess.run(
+            ["git", "-C", base, "check-ignore", "-q", os.path.join(path, "probe.png")]).returncode == 0
+
     gitignore = os.path.join(base, ".gitignore")
     existing = open(gitignore).read().splitlines() if os.path.exists(gitignore) else []
-    missing = [entry for entry in entries if entry not in existing and entry.rstrip("/") not in existing]
+    missing = []
+    for path in paths.values():
+        relative = os.path.relpath(path, base)
+        # Folders outside the config folder, or already ignored by any rule, need no entry here
+        if relative.startswith("..") or ignored(path):
+            continue
+        if relative + "/" not in existing and relative not in existing:
+            missing.append(relative + "/")
     if missing:
         with open(gitignore, "a") as handle:
             if not existing:
@@ -96,13 +108,8 @@ def ensure_gitignored(base, paths):
             handle.write("\n".join(missing) + "\n")
         print(f"Added {', '.join(missing)} to {os.path.join(os.path.basename(base), '.gitignore')}")
 
-    inside_repo = subprocess.run(["git", "-C", base, "rev-parse", "--is-inside-work-tree"],
-                                 capture_output=True, text=True).stdout.strip() == "true"
-    if inside_repo:
-        probe = os.path.join(paths["output"], "probe.png")
-        ignored = subprocess.run(["git", "-C", base, "check-ignore", "-q", probe]).returncode == 0
-        if not ignored:
-            print(f"WARNING: {paths['output']} is not ignored by git; screenshots could be committed")
+    if inside_repo and not ignored(paths["output"]):
+        print(f"WARNING: {paths['output']} is not ignored by git; screenshots could be committed")
 
 
 # MARK: - Simulators

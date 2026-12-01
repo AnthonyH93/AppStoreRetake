@@ -1,0 +1,62 @@
+name: Report from your app
+description: Something didn't work (or did) on your app. Your setup is the most useful part.
+labels: ["app report"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for trying AppStoreRetake. Reports from apps built differently from the two it was developed on are the most useful thing right now. Please don't paste API keys, `.xcconfig` contents or anything private.
+  - type: dropdown
+    id: mode
+    attributes:
+      label: Which mode were you running?
+      options:
+        - Create the recipe (first run)
+        - Replay
+        - Update the recipe
+        - New app, no listing yet
+    validations:
+      required: true
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: What you expected, what you got, and which screens. Screenshots from output/compare/ help.
+    validations:
+      required: true
+  - type: dropdown
+    id: ui
+    attributes:
+      label: UI framework
+      multiple: true
+      options: [SwiftUI, UIKit, Other]
+  - type: input
+    id: setup
+    attributes:
+      label: App setup
+      description: Persistence (Core Data, SwiftData, files, server), architecture (e.g. TCA), anything unusual
+      placeholder: SwiftData, TCA, two app targets
+  - type: dropdown
+    id: dependencies
+    attributes:
+      label: Project and dependencies
+      multiple: true
+      options: [".xcodeproj only", Workspace, Swift Package Manager, CocoaPods, Carthage, Tuist or XcodeGen]
+  - type: input
+    id: versions
+    attributes:
+      label: Xcode and simulator versions
+      placeholder: Xcode 26.6, iOS 26.5 simulators
+    validations:
+      required: true
+  - type: dropdown
+    id: localized
+    attributes:
+      label: Is the app localized?
+      options: ["No", "Yes"]
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log lines
+      description: From AppStoreScreenshots/.runs/<timestamp>/ (build.log, <device>.log). Trim to the errors.
+      render: text

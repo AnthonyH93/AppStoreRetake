@@ -48,6 +48,8 @@ recipe to be updated from the new live set.
 - **Create the recipe**: there is no `screenshots.json` yet. Build it from the live set.
 - **Update the recipe**: only when the user says their App Store set has changed (new or different
   screenshots uploaded) or asks to change which screens the recipe captures.
+- **New app, no listing yet**: there is no live set to start from. Build the recipe from a list of
+  screens instead (see "New app, no listing yet").
 
 If it isn't clear whether the user wants a replay or a recipe change, ask.
 
@@ -200,6 +202,17 @@ Only when the user has changed their App Store set (or asks for different screen
    pointing at the new live images.
 4. Capture and verify the changed scenarios against the new live set as in Step 6, then run a full
    replay to confirm the whole recipe still works, including the Release build check.
+
+## New app, no listing yet
+
+1. Get the list of screens from the user, or propose one from the app (its tabs and main flows, a
+   populated state for anything that shows data, light and dark if supported) and confirm it. For
+   each screen agree the state, colour theme, data and any numbers that matter, as Step 2 would have
+   read them from a live image.
+2. Follow Steps 3-5. Leave out `appStoreId` and `references` in `screenshots.json`; `compare.py` then
+   has nothing to compare against, so check each capture by reading the images in `output/`.
+3. Once the user has made and uploaded their first set, add `appStoreId` and switch to "Update the
+   recipe" so the recipe follows what actually shipped.
 
 ## Gotchas (the eight that matter most; the full list is in `references/gotchas.md`)
 

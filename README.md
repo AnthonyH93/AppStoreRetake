@@ -13,6 +13,22 @@ Most screenshot tools start from a blank page. This one starts from what you shi
 part that usually breaks: screens that need a populated app (history, charts, a workout in
 progress) seeded the same way on every run.
 
+![Two live Go Cycling App Store screenshots, each beside its retake: the ride in progress and the ride detail, with the same distances, times and speeds](docs/images/go-cycling-retake.jpg)
+
+## Before you install
+
+- **Made for apps already on the App Store.** It starts from your live listing. A new app can still
+  use it: describe the screens you want, and it builds the same kind of recipe, just without a live
+  set to match against.
+- **The first run is a working session.** Claude reads your code, confirms the list of screens with
+  you, instruments the app on a branch, and iterates until every screen matches. Expect at least an
+  hour, and longer for an app with a lot of seeded state.
+- **Every later run is one command**, about 20 to 25 minutes for both devices (they run in
+  parallel).
+- **Devices:** the 6.9" iPhone and 13" iPad sizes App Store Connect asks for, in one language.
+- **What it changes in your app:** a debug-only screenshot mode and UI tests, on a branch you review.
+  Release builds are untouched, and the skill proves it.
+
 ## What it does
 
 1. **Reads your live set.** Downloads the screenshots from your App Store listing and finds every
@@ -23,8 +39,8 @@ progress) seeded the same way on every run.
 3. **Instruments your app, debug builds only.** A `ScreenshotMode` file turns launch arguments into
    app state (preferences, a seeded in-memory database, a recorded route replayed through your own
    location code), plus a UI test per screen.
-4. **Captures on clean simulators.** Erased simulators, fixed status bar (9:41, full bars), fixed
-   locale, one build, devices in parallel. Landscape captures are turned upright, alpha is stripped,
+4. **Captures on clean simulators.** Erased simulators, fixed status bar (9:41, full bars), a fixed
+   language and region, one build, devices in parallel. Landscape captures are turned upright, alpha is stripped,
    and every image is checked against App Store Connect's accepted sizes.
 5. **Compares.** Each live screenshot is laid next to the new captures that feed it, so differences
    are easy to spot and fix.
@@ -70,6 +86,9 @@ The skill works in three modes:
 - **Update the recipe.** When you redesign your App Store set yourself and upload it, ask Claude to
   update the recipe: it reads the new live set, keeps the screens that didn't change, and rebuilds
   the ones that did.
+- **New app, no listing yet.** Describe the screens you want (or let Claude propose them from your
+  app), confirm the list, and it builds the same recipe without a live set to match. Once you've
+  uploaded your first set, update the recipe from it.
 
 A replay without Claude is two commands from the repository root:
 
@@ -84,7 +103,8 @@ python3 path/to/AppStoreRetake/skills/screenshots/scripts/compare.py AppStoreScr
 - Python 3 with [Pillow](https://pypi.org/project/Pillow/) (`python3 -m pip install Pillow`)
 - An app with a UI test target
 - A live App Store listing to start from, or your current screenshots placed in
-  `AppStoreScreenshots/reference/<device>/NN.png`
+  `AppStoreScreenshots/reference/<device>/NN.png`, or (for a new app) a description of the screens
+  you want
 - For Xcode projects without synchronized folders: the `xcodeproj` Ruby gem, to add files to the
   project
 
@@ -125,12 +145,23 @@ Built and tested against two apps with very different needs:
   alerts, and iPad Slide Over and side-by-side windows next to Safari, driven through the iPadOS 26
   window controls. Repeated runs on erased simulators came out pixel-identical, apart from
   a few blurred pixels under the Liquid Glass tab bar.
+
+  ![HexaCalc's "Fully customizable" App Store screenshot beside the six themed screens retaken for it](docs/images/hexacalc-retake.jpg)
+
 - **[Go Cycling](https://apps.apple.com/app/go-cycling/id1565861313)** (SwiftUI, Core Data,
   CloudKit, MapKit): 28 screens, including two years of seeded ride history for the statistics, and
   a ride in progress replayed from Apple's simulated "City Bicycle Ride" through the app's own
   location pipeline. The skill matched the live set's numbers exactly (2.09 km at 00:05:18 in
   progress; a 2.49 km ride in 6m 12s at 24.05 km/h, top speed 40.82 km/h) by finding where on
   Apple's route each live screenshot was taken.
+
+## Status
+
+Version 0.1.0, built and tested on the two apps above with Xcode 26.6 and iOS 26.5 simulators.
+Reports from apps built differently are the most useful thing right now: SwiftData, The Composable
+Architecture, CocoaPods or other workspaces, several app targets, localized apps, or anything that
+didn't work. Please [open an issue](../../issues/new/choose); the template asks for the details that
+help.
 
 ## Limitations
 
@@ -140,8 +171,8 @@ Built and tested against two apps with very different needs:
 - iOS 26's Liquid Glass bars can blur the content behind them slightly differently between runs
   (a fraction of a percent of pixels, not visible).
 - Safari opened from another app keeps a "◀ App" back link in its status bar in multitasking shots.
-- The first run reads a fair amount of your code and runs many simulator captures; expect it to take
-  a while. Later runs take about 20 to 25 minutes for two devices.
+- One language per run. If you'd like every localization captured in one go, please
+  [open an issue](../../issues/new/choose).
 
 ## License
 
