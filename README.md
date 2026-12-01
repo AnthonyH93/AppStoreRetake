@@ -56,11 +56,22 @@ In your app's repository, start Claude Code and ask it to regenerate your App St
 run the skill directly: `/app-store-retake:screenshots` (plugin) or `/app-store-retake` (personal
 skill).
 
-**First run:** Claude reads your live set and your code, confirms the list of screens with you, then
-works on a new branch: it adds the debug-only screenshot mode and tests, captures, compares against
-the live set and iterates until the screens match.
+The skill works in three modes:
 
-**Later runs:** one command from the repository root.
+- **Create the recipe (first run).** Claude reads your live set and your code, confirms the list of
+  screens with you, then on a new branch adds the debug-only screenshot mode and a UI test per
+  screen, captures, compares against the live set and iterates until every screen matches: same
+  screens, colours, data and numbers. The result is a **recipe** committed to your app:
+  `AppStoreScreenshots/screenshots.json`, `ScreenshotTests.swift` and `ScreenshotMode.swift`.
+- **Replay (every release after that).** The recipe runs exactly as it is: the same screens in the
+  same states with the same data, on whatever your app looks like now. Differences from your last
+  set are the point; Claude reports what looks new rather than "fixing" it, and only repairs a step
+  if a change in your app stopped it reaching its screen.
+- **Update the recipe.** When you redesign your App Store set yourself and upload it, ask Claude to
+  update the recipe: it reads the new live set, keeps the screens that didn't change, and rebuilds
+  the ones that did.
+
+A replay without Claude is two commands from the repository root:
 
 ```bash
 python3 path/to/AppStoreRetake/skills/screenshots/scripts/capture.py AppStoreScreenshots/screenshots.json --parallel

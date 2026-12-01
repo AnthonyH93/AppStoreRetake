@@ -1,12 +1,26 @@
 ---
-description: Retake an iOS or iPadOS app's existing App Store screenshot set from real simulators. Use when the user wants to redo, refresh, update or regenerate their App Store screenshots for an Xcode project, or capture the screens behind their marketing screenshots on the current 6.9" iPhone and 13" iPad sizes. Starts from the live App Store listing, works out which screens and states the current set shows, seeds app state with DEBUG-only launch arguments, captures with XCUITest, and saves a screenshots.json so later runs replay in one command.
+description: Retake an iOS or iPadOS app's existing App Store screenshot set from real simulators. Use when the user wants to redo, refresh, update or regenerate their App Store screenshots for an Xcode project, or capture the screens behind their marketing screenshots on the current 6.9" iPhone and 13" iPad sizes. Starts from the live App Store listing, works out which screens and states the current set shows, seeds app state with DEBUG-only launch arguments, captures with XCUITest, and saves a recipe (screenshots.json, UI tests and a debug-only screenshot mode, committed to the app) so every later run replays the same screens on the current app in one command.
 ---
 
 # AppStoreRetake: retake your iOS App Store screenshots
 
-Rebuild the raw device screens behind an iOS or iPadOS app's current App Store screenshots, on real
-simulators, the same way every run. The first run works the app out and writes a replay config;
-every later run is one command.
+Rebuild the raw device screens behind an iOS or iPadOS app's App Store screenshots, on real
+simulators, the same way every run.
+
+## The recipe
+
+The first run turns the live App Store set into a **recipe**, committed to the app's repo:
+
+- `AppStoreScreenshots/screenshots.json`: which screens, on which devices, in which order
+- `ScreenshotTests.swift` (UI test target): the steps that reach each screen
+- `ScreenshotMode.swift` (app target, `#if DEBUG`): the exact state each screen starts from (colours,
+  seeded data, recorded routes, held alerts), set by launch arguments
+
+Replaying the recipe produces the same set of screens every time. The app keeps changing between
+releases, so the pixels change (that is the point of retaking them), but **which screens, in which
+states, with which data, never changes on a replay**. The recipe only changes when the user changes
+their App Store set: they design the new screenshots themselves and upload them, then ask for the
+recipe to be updated from the new live set.
 
 ## Principles
 
@@ -20,27 +34,55 @@ every later run is one command.
   accessibility identifiers added for the tests (a modifier chain can hold `#if DEBUG` blocks),
   and hooks wrap only the new lines so release compiles exactly the original code. Verify it
   (Step 6): build the Release configuration and search the binary for the screenshot names.
-- **Start from what the user ships.** The live App Store set defines the scenarios. If a screen has
-  changed or gone since, say so and propose the nearest current equivalent; don't silently drop it.
+- **The live App Store set defines the recipe.** When creating or updating it, match the live set;
+  if a screen has changed or gone since, say so and propose the nearest current equivalent rather than
+  silently dropping it. When replaying, the recipe defines the screens and the live set is only a
+  reference for spotting what's new.
 - **System-level shots are usually scriptable.** XCUITest can drive Safari, SpringBoard and iPad window
   controls (see `references/ipad-multitasking.md`). Only fall back to "capture by hand" after trying.
 
-## Fast path: the app already has a config
+## Choose the mode
 
-If the repo has `AppStoreScreenshots/screenshots.json`:
+- **Replay** (the normal case): `AppStoreScreenshots/screenshots.json` exists and the user just wants
+  new screenshots. Never add, drop or redesign screens in this mode.
+- **Create the recipe**: there is no `screenshots.json` yet. Build it from the live set.
+- **Update the recipe**: only when the user says their App Store set has changed (new or different
+  screenshots uploaded) or asks to change which screens the recipe captures.
+
+If it isn't clear whether the user wants a replay or a recipe change, ask.
+
+## Replay
 
 ```bash
 python3 ${CLAUDE_SKILL_DIR}/scripts/capture.py AppStoreScreenshots/screenshots.json --parallel
 python3 ${CLAUDE_SKILL_DIR}/scripts/compare.py AppStoreScreenshots/screenshots.json
 ```
 
-`reference/` is gitignored, so on a fresh checkout `compare.py` first downloads the live set from the
-config's `appStoreId`. Then read `AppStoreScreenshots/output/compare/<device>-NN.png` (live image on
-the left, new captures to the right), fix anything that doesn't match, and report results (see Step 7). `--devices` and
-`--only` limit a run; `--skip-build` reuses the last build; `--parallel` runs every device at once
-(each has its own simulator), roughly halving a two-device run.
+`--devices` and `--only` limit a run; `--skip-build` reuses the last build; `--parallel` runs every
+device at once (each has its own simulator), roughly halving a two-device run. `reference/` is
+gitignored, so on a fresh checkout `compare.py` first downloads the live set from the config's
+`appStoreId`.
 
-## First run
+Then:
+
+1. **Every scenario captured** at an accepted size: nothing more to do for it. Differences from the
+   live image in `output/compare/` are expected, because the app has changed since the live set was
+   made. Don't "fix" them; summarize what looks new (new buttons, changed layouts) for the user.
+2. **A scenario failed** (its test failed or didn't attach): the recipe's *steps* no longer reach the
+   screen, usually because navigation or a label changed. Read the failure's "App UI hierarchy"
+   attachment, then repair the steps (or the seeding) so they reach **the same screen in the same
+   state** as before. Never change what the screenshot shows. If the screen no longer exists in the
+   app, stop and ask the user; that's a recipe change.
+3. **A capture shows something wrong** that isn't an app change (a dropped tap left a wrong value, a
+   sheet didn't open, an alert covers the screen): fix the step so the screen matches what the recipe
+   intends, and re-run that scenario with `--only`.
+4. Commit only repairs to the recipe, on a branch, and only if the user agrees. The screenshots
+   themselves live in the gitignored `output/`.
+5. Report as in Step 7.
+
+## Create the recipe (first run)
+
+This mode matches the live set exactly: every screen, colour, piece of data and number.
 
 ### Step 1: Get the live reference set
 
@@ -143,6 +185,21 @@ Tell the user:
   labels), and any bugs the captures revealed;
 - anything not regenerated and why;
 - what was added to the app (all DEBUG-only) and the branch it's on. Don't commit or push without asking.
+
+## Update the recipe
+
+Only when the user has changed their App Store set (or asks for different screens).
+
+1. Download the new live set over the old one:
+   `python3 ${CLAUDE_SKILL_DIR}/scripts/fetch_app_store_screenshots.py <appStoreId> AppStoreScreenshots/reference`.
+2. Inventory it as in Step 2 and compare with the recipe's scenarios: which screens are unchanged,
+   which changed (state, colour, data, numbers), which are new, which are gone. Confirm the list with
+   the user.
+3. Keep unchanged scenarios exactly as they are. Change, add or remove the rest, reusing the existing
+   screenshot mode and helpers (Steps 3-5), and keep the `references` numbers in `screenshots.json`
+   pointing at the new live images.
+4. Capture and verify the changed scenarios against the new live set as in Step 6, then run a full
+   replay to confirm the whole recipe still works, including the Release build check.
 
 ## Gotchas (the eight that matter most; the full list is in `references/gotchas.md`)
 
