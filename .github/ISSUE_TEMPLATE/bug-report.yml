@@ -1,11 +1,11 @@
-name: Report from your app
-description: Something didn't work (or did) on your app. Your setup is the most useful part.
-labels: ["app report"]
+name: Bug report
+description: AppStoreRetake didn't work as expected on your app. Include your app's setup so it can be reproduced.
+labels: ["bug"]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for trying AppStoreRetake. Reports from apps built differently from the two it was developed on are the most useful thing right now. Please don't paste API keys, `.xcconfig` contents or anything private.
+        Thanks for trying AppStoreRetake. Details about your app's setup help most, since it was developed on two apps so far. Please don't paste API keys, `.xcconfig` contents or anything private.
   - type: dropdown
     id: mode
     attributes:
