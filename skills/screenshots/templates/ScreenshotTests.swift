@@ -23,7 +23,8 @@ final class ScreenshotTests: XCTestCase {
                           "Screenshot scenarios only run from the capture script")
         continueAfterFailure = false
         app = XCUIApplication()
-        // Must match each device's "orientation" in screenshots.json
+        // Must match each device's "orientation" in screenshots.json. A scenario with its own
+        // "orientation" sets it again in its test, before launching.
         XCUIDevice.shared.orientation = isPad ? .landscapeLeft : .portrait
     }
 

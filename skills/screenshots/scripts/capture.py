@@ -400,7 +400,10 @@ def main():
                 results.append((name, scenario["name"], "MISSING (test failed or did not attach)", None))
                 continue
             destination = os.path.join(output_dir, f"{numbers[scenario['name']]:02d}-{scenario['name']}.png")
-            size = save_for_app_store(source, destination, device.get("orientation", "portrait"))
+            # A scenario can override its device's orientation: a landscape iPad set may still have
+            # one image of portrait iPads
+            orientation = scenario.get("orientation", device.get("orientation", "portrait"))
+            size = save_for_app_store(source, destination, orientation)
             ok = accepted(size, device["display"])
             status = "ok" if ok else f"WRONG SIZE for {device['display']}"
             results.append((name, scenario["name"], f"{status} {size[0]}x{size[1]}", destination))

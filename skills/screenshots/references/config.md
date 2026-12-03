@@ -61,6 +61,7 @@ config file's folder.
 | `scenarios[].name` | Output file name, and the name the test passes to `capture()`. |
 | `scenarios[].test` | Test method that captures it. One test may capture several scenarios. |
 | `scenarios[].devices` | Limit to some device keys (default: all). |
+| `scenarios[].orientation` | Overrides the device's `orientation` for this scenario, on every device it runs on, for a set that mixes orientations on one device (portrait iPads in one image of a landscape set). The test must set the same. |
 | `scenarios[].references` | Per device, the live image numbers (`reference/<device>/NN.png`) this capture appears in. Used by `compare.py`. |
 
 Output: `output/<device>/<NN>-<name>.png`, numbered in scenario order per device, plus

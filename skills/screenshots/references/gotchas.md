@@ -69,7 +69,10 @@ Xcode 26.6, iOS 26.5 simulators.
 ## Output and verification
 
 - **Landscape captures come back sideways** (the portrait framebuffer); `capture.py` rotates them by
-  the device's `orientation`, which must match what the test sets.
+  the scenario's `orientation` (default: the device's), which must match what the test sets.
+- **Orientation can change within one device's set.** HexaCalc's iPad set is landscape except its
+  first image, three portrait iPads side by side; the first recipe shot all of them landscape. Read
+  each device frame's shape, not just the first image's.
 - App Store Connect **rejects images with an alpha channel**; `capture.py` converts to RGB.
 - To check runs are repeatable, keep a previous `output/` and diff the PNGs: on erased simulators,
   unchanged scenarios should be pixel-identical (11 of 13, then 12 of 13 once two real bugs were

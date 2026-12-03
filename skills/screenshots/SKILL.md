@@ -104,7 +104,8 @@ The store images are usually marketing composites: captions, backgrounds, device
 devices per image, frames cropped at the edges or running across two images, floating cropped UI
 cards. For every device screen inside every image, write down:
 
-- screen and tab, visible values and text, theme/colour, light or dark, orientation
+- screen and tab, visible values and text, theme/colour, light or dark, orientation (per device
+  frame: a landscape set can still have an image of portrait devices)
 - overlays: alerts, sheets, toasts, menus, keyboard, system sheets (permissions, Slide Over)
 - which reference image(s) it appears in (one capture often feeds several images)
 
